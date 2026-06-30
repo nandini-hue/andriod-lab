@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Android Lab Programs</title>
+</head>
+<body>
+
+<h1>Android Lab Programs</h1>
+
+<textarea style="width:100%; height:95vh;" readonly>
+
+PART - A
+1. Creating “Hello world” Application.
+-> MainActivity.java (No changes required)
+public class MainActivity extends AppCompatActivity {
+@Override
+protected void onCreate(Bundle savedInstanceState) {
+super.onCreate(savedInstanceState);
+EdgeToEdge.enable(this);
+setContentView(R.layout.activity_main);
+}
+}
+-> activity_main.xml
+<RelativeLayout
+xmlns:android="http://schemas.android.com/apk/res/android"
+android:layout_height="match_parent"
+android:layout_width="match_parent">
+<TextView
+android:layout_width="wrap_content"
+android:layout_height="wrap_content"
+android:text="Hello World!"
+android:layout_centerInParent="true"/>
+</RelativeLayout>
+
+
+2. Creating an application that displays message based on the screen orientation.
+-> MainActivity.java (No need of activity_main.xml, because we did designing part
+in MainActivity.java file)
+public class MainActivity extends AppCompatActivity {
+@Override
+protected void onCreate(Bundle savedInstanceState) {
+super.onCreate(savedInstanceState);
+TextView tv = new TextView(this);
+tv.setText("Portrait Mode");
+tv.setTextSize(28);
+tv.setGravity(Gravity.CENTER);
+Button btn = new Button(this);
+btn.setText("Switch to Landscape");
+btn.setOnClickListener(v -> {
+setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
+tv.setText("Landscape Mode");
+});
+LinearLayout layout = new LinearLayout(this);
+layout.setOrientation(LinearLayout.VERTICAL);
+layout.setGravity(Gravity.CENTER);
+layout.addView(tv);
+layout.addView(btn);
+setContentView(layout);
+}
+}
+-> AndroidManifest.xml(Only one line should be added)
+<activity
+android:name=".MainActivity"
+android:configChanges="orientation|screenSize" // This line should be added
+android:exported="true">
+
+3. Create an application to develop Login window using UI controls.
+-> MainActivity.java
+public class MainActivity extends AppCompatActivity {
+@Override
+protected void onCreate(Bundle savedInstanceState) {
+super.onCreate(savedInstanceState);
+EdgeToEdge.enable(this);
+setContentView(R.layout.activity_main);
+Button btn = findViewById(R.id.btn);
+btn.setOnClickListener(v -> Toast.makeText(MainActivity.this,
+"Login Successful", Toast.LENGTH_SHORT).show());
+}
+}
+-> activity_main.xml
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+android:layout_width="match_parent"
+android:layout_height="match_parent"
+android:orientation="vertical"
+android:gravity="center"
+android:padding="32dp">
+<TextView
+android:layout_width="wrap_content"
+android:layout_height="wrap_content"
+android:text="Login"
+android:textSize="28sp"
+android:layout_marginBottom="24dp" />
+<EditText
+android:layout_width="match_parent"
+android:layout_height="wrap_content"
+android:hint="Username"
+android:layout_marginBottom="12dp" />
+<EditText
+android:layout_width="match_parent"
+android:layout_height="wrap_content"
+android:hint="Password"
+android:inputType="textPassword"
+android:layout_marginBottom="16dp" />
+<Button
+android:id="@+id/btn"
+android:layout_width="wrap_content"
+android:layout_height="wrap_content"
+android:text="Login" />
+</LinearLayout>
+
+4. Create an application to implement new activity using explicit intent, implicit
+intent and content provider.
+-> MainActivity.java
+public class MainActivity extends AppCompatActivity {
+TextView txtContacts;
+@Override
+protected void onCreate(Bundle savedInstanceState) {
+super.onCreate(savedInstanceState);
+setContentView(R.layout.activity_main);
+txtContacts = findViewById(R.id.txtContacts);
+findViewById(R.id.btnExplicit).setOnClickListener(v ->
+startActivity(new Intent(this, SecondActivity.class)));
+findViewById(R.id.btnImplicit).setOnClickListener(v ->
+startActivity(new Intent(Intent.ACTION_VIEW,
+Uri.parse("https://www.google.com"))));
+findViewById(R.id.btnContent).setOnClickListener(v -> showContacts());
+}
+private void showContacts() {
+Cursor cursor = getContentResolver().query(
+ContactsContract.CommonDataKinds.Phone.CONTENT_URI, null, null, null,
+null);
+StringBuilder sb = new StringBuilder();
+while (cursor.moveToNext()) {
+sb.append(cursor.getString(cursor.getColumnIndexOrThrow(ContactsContract.Commo
+nDataKinds.Phone.DISPLAY_NAME)))
+.append(": ")
+.append(cursor.getString(cursor.getColumnIndexOrThrow(ContactsContract.Common
+DataKinds.Phone.NUMBER)))
+.append("\n");
+}
+cursor.close();
+txtContacts.setText(sb.toString());
+}
+}
+-> activity_main.xml
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+android:orientation="vertical"
+android:padding="20dp"
+android:layout_width="match_parent"
+android:layout_height="match_parent">
+<Button
+android:id="@+id/btnExplicit"
+android:layout_width="match_parent"
+android:layout_height="wrap_content"
+android:text="Open New Activity (Explicit Intent)" />
+<Button
+android:id="@+id/btnImplicit"
+android:layout_width="match_parent"
+android:layout_height="wrap_content"
+android:text="Open URL (Implicit Intent)" />
+<Button
+android:id="@+id/btnContent"
+android:layout_width="match_parent"
+android:layout_height="wrap_content"
+android:text="Show Contacts (Content Provider)" />
+<TextView
+android:id="@+id/txtContacts"
+android:layout_width="match_parent"
+android:layout_height="wrap_content"
+android:layout_marginTop="20dp"/>
+</LinearLayout>
+-> activity_second.xml
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+android:layout_width="match_parent"
+android:layout_height="match_parent">
+<TextView
+android:id="@+id/txtSecond"
+android:text="Welcome to Second Activity!"
+android:textSize="20sp"
+android:layout_width="wrap_content"
+android:layout_height="wrap_content"
+android:layout_centerInParent="true"/>
+</RelativeLayout>
+-> AndroidManifest.xml
+// Below three lines should be added(above another activity as shown)
+<activity
+android:name=".SecondActivity"
+android:exported="false" />
+<activity
+android:name=".MainActivity"
+android:exported="true">
+-> SecondActivity.java(No changes)
+public class SecondActivity extends AppCompatActivity {
+@Override
+protected void onCreate(Bundle savedInstanceState) {
+super.onCreate(savedInstanceState);
+EdgeToEdge.enable(this);
+setContentView(R.layout.activity_second);
+}
+}
+
+5. Create an application that displays custom designed Opening Screen.
+-> MainActivity.java
+public class MainActivity extends AppCompatActivity {
+@Override
+protected void onCreate(Bundle savedInstanceState) {
+super.onCreate(savedInstanceState);
+setContentView(R.layout.activity_main);
+View splash = findViewById(R.id.splashLayout);
+View main = findViewById(R.id.mainLayout);
+new Handler().postDelayed(() -> {
+splash.setVisibility(View.GONE);
+main.setVisibility(View.VISIBLE);
+}, 3000);
+}
+}
+-> activity_main.xml
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+android:layout_width="match_parent"
+android:layout_height="match_parent">
+<LinearLayout
+android:id="@+id/splashLayout"
+android:layout_width="match_parent"
+android:layout_height="match_parent"
+android:gravity="center"
+android:background="#6200EE">
+<TextView
+android:text="Welcome to the Splash Screen"
+android:textColor="#FFF"
+android:textSize="24sp"
+android:layout_width="wrap_content"
+android:layout_height="wrap_content"/>
+</LinearLayout>
+<LinearLayout
+android:id="@+id/mainLayout"
+android:layout_width="match_parent"
+android:layout_height="match_parent"
+android:gravity="center"
+android:visibility="gone">
+<TextView
+android:text="Main Screen"
+android:textSize="24sp"
+android:layout_width="wrap_content"
+android:layout_height="wrap_content"/>
+</LinearLayout>
+</FrameLayout>
+
+part-b 
+PART – B
+1. Creating an UI with all the views
+-> MainActivity.java
+public class MainActivity extends AppCompatActivity {
+@Override
+protected void onCreate(Bundle savedInstanceState) {
+super.onCreate(savedInstanceState);
+setContentView(R.layout.activity_main);
+Switch switch1 = findViewById(R.id.switch1);
+DatePicker datePicker = findViewById(R.id.datePicker);
+switch1.setOnCheckedChangeListener((btn, isChecked) ->
+datePicker.setVisibility(isChecked ? View.VISIBLE : View.GONE)
+);
+}
+}
+-> activity_main.xml
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+android:layout_width="match_parent"
+android:layout_height="match_parent">
+<LinearLayout
+android:layout_width="match_parent"
+android:layout_height="wrap_content"
+android:orientation="vertical"
+android:padding="16dp">
+<TextView
+android:layout_width="wrap_content"
+android:layout_height="wrap_content"
+android:text="This is a TextView"/>
+<EditText
+android:layout_width="match_parent"
+android:layout_height="wrap_content"
+android:hint="Enter your name"/>
+<Button
+android:layout_width="wrap_content"
+android:layout_height="wrap_content"
+android:text="Click Me"/>
+<CheckBox
+android:layout_width="wrap_content"
+android:layout_height="wrap_content"
+android:text="Check Me"/>
+<RadioGroup
+android:layout_width="wrap_content"
+android:layout_height="wrap_content">
+<RadioButton
+android:layout_width="wrap_content"
+android:layout_height="wrap_content"
+android:text="Option 1"/>
+<RadioButton
+android:layout_width="wrap_content"
+android:layout_height="wrap_content"
+android:text="Option 2"/>
+</RadioGroup>
+<Switch
+android:id="@+id/switch1"
+android:layout_width="wrap_content"
+android:layout_height="wrap_content"
+android:text="Show Calendar"/>
+<DatePicker
+android:id="@+id/datePicker"
+android:layout_width="wrap_content"
+android:layout_height="wrap_content"
+android:visibility="gone"/>
+<TimePicker
+android:layout_width="wrap_content"
+android:layout_height="wrap_content"/>
+</LinearLayout>
+</ScrollView>
+
+2. Creating Menus in an application
+-> MainActivity.java
+public class MainActivity extends AppCompatActivity {
+@Override
+protected void onCreate(Bundle savedInstanceState) {
+super.onCreate(savedInstanceState);
+setContentView(R.layout.activity_main);
+}
+@Override
+public boolean onCreateOptionsMenu(Menu menu) {
+getMenuInflater().inflate(R.menu.main_menu, menu);
+return true;
+}
+@Override
+public boolean onOptionsItemSelected(MenuItem item) {
+Toast.makeText(this, "Settings", Toast.LENGTH_SHORT).show();
+return true;
+}
+}
+-> activity_main.xml
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+android:layout_width="match_parent"
+android:layout_height="match_parent">
+<TextView
+android:layout_width="wrap_content"
+android:layout_height="wrap_content"
+android:text="Welcome"
+android:textSize="24sp"
+android:layout_centerInParent="true"/>
+</RelativeLayout>
+-> main_menu.xml
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+<item android:id="@+id/settings" android:title="Settings"/>
+</menu>
+-> theme.xml
+Only change is - parent="Theme.MaterialComponents.DayNight.DarkActionBar
+in 3rd line below:
+<resources>
+<style name="Base.Theme.MADPracticals"
+parent="Theme.MaterialComponents.DayNight.DarkActionBar" /> // Here
+<style name="Theme.MADPracticals" parent="Base.Theme.MADPracticals" />
+</resources>
+3. Read/ write the Local data.
+-> MainActivity.java
+public class MainActivity extends AppCompatActivity {
+TextView outputText;
+@Override
+protected void onCreate(Bundle savedInstanceState) {
+super.onCreate(savedInstanceState);
+setContentView(R.layout.activity_main);
+Spinner languageSpinner = findViewById(R.id.languageSpinner);
+CheckBox notificationCheckBox = findViewById(R.id.notificationCheckBox);
+Button saveButton = findViewById(R.id.saveButton);
+outputText = findViewById(R.id.outputText);
+String[] languages = {"English", "Hindi", "Kannada"};
+ArrayAdapter<String> adapter = new ArrayAdapter<>(this,
+android.R.layout.simple_spinner_item, languages);
+adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+;
+languageSpinner.setAdapter(adapter);
+SharedPreferences prefs = getSharedPreferences("UserPrefs", MODE_PRIVATE);
+String savedLang = prefs.getString("language", "English");
+boolean savedNotify = prefs.getBoolean("notifications", false);
+languageSpinner.setSelection(adapter.getPosition(savedLang));
+notificationCheckBox.setChecked(savedNotify);
+showOutput(savedLang, savedNotify);
+saveButton.setOnClickListener(v -> {
+String lang = languageSpinner.getSelectedItem().toString();
+boolean notify = notificationCheckBox.isChecked();
+prefs.edit().putString("language", lang)
+.putBoolean("notifications", notify)
+.apply();
+showOutput(lang, notify);
+});
+}
+private void showOutput(String lang, boolean notify) {
+outputText.setText("Language: " + lang + "\nNotifications Enabled: " + notify);
+}
+}
+-> activity_main.xml
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+android:layout_width="match_parent"
+android:layout_height="match_parent"
+android:orientation="vertical"
+android:padding="16dp">
+<TextView
+android:layout_width="wrap_content"
+android:layout_height="wrap_content"
+android:text="Select Language"/>
+<Spinner
+android:id="@+id/languageSpinner"
+android:layout_width="match_parent"
+android:layout_height="wrap_content"/>
+<CheckBox
+android:id="@+id/notificationCheckBox"
+android:layout_width="wrap_content"
+android:layout_height="wrap_content"
+android:text="Enable Notifications"/>
+<Button
+android:id="@+id/saveButton"
+android:layout_width="wrap_content"
+android:layout_height="wrap_content"
+android:text="Save Preferences"
+android:layout_margin="10dp"/>
+<TextView
+android:id="@+id/outputText"
+android:layout_width="wrap_content"
+android:layout_height="wrap_content"/>
+</LinearLayout>
+
+
+4. Create an application to send an email.
+-> MainActivity.java
+public class MainActivity extends AppCompatActivity {
+EditText etTo, etSubject, etMessage;
+@Override
+protected void onCreate(Bundle savedInstanceState) {
+super.onCreate(savedInstanceState);
+setContentView(R.layout.activity_main);
+etTo = findViewById(R.id.etTo);
+etSubject = findViewById(R.id.etSubject);
+etMessage = findViewById(R.id.etMessage);
+findViewById(R.id.btnSend).setOnClickListener(v -> {
+Intent i = new Intent(Intent.ACTION_SEND);
+i.setType("message/rfc822");
+i.putExtra(Intent.EXTRA_EMAIL, new String[]{etTo.getText().toString()});
+i.putExtra(Intent.EXTRA_SUBJECT, etSubject.getText().toString());
+i.putExtra(Intent.EXTRA_TEXT, etMessage.getText().toString());
+try {
+startActivity(Intent.createChooser(i, "Send Email"));
+} catch (Exception e) {
+Toast.makeText(this, "No email app found", Toast.LENGTH_SHORT).show();
+}
+});
+}
+}
+-> activity_main.xml
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+android:layout_width="match_parent"
+android:layout_height="match_parent"
+android:orientation="vertical"
+android:padding="16dp">
+<EditText
+android:id="@+id/etTo"
+android:layout_width="match_parent"
+android:layout_height="wrap_content"
+android:hint="To (Email Address)"
+android:inputType="textEmailAddress"/>
+<EditText
+android:id="@+id/etSubject"
+android:layout_width="match_parent"
+android:layout_height="wrap_content"
+android:hint="Subject"/>
+<EditText
+android:id="@+id/etMessage"
+android:layout_width="match_parent"
+android:layout_height="wrap_content"
+android:hint="Message"
+android:inputType="textMultiLine"/>
+<Button
+android:id="@+id/btnSend"
+android:layout_width="match_parent"
+android:layout_height="wrap_content"
+android:text="Send Email"/>
+</LinearLayout>
+
+
+5. Demonstration to deploy android applications
+Step 1 — Prepare the App
+• Use Program 1 (Hello World) as the app to deploy
+Step 2 — Generate Signed APK
+• Go to Build → Generate Signed Bundle/APK
+• Create a new keystore or use an existing one
+• Select build type as Release
+• Click Generate → signed APK is created
+Step 3 — Test the Signed APK
+• Install the APK on one or more devices
+• Test thoroughly to make sure signing didn't break anything
+Step 4 — Release on Google Play Console
+• Sign in at play.google.com/apps/publish
+• Create a new app entry
+• Fill in title, description, screenshots
+• Upload the signed APK
+• Set pricing and distribution
+• Click Publish
+Step 5 — Other Distribution (Optional)
+• Can also publish on Amazon Appstore, Samsung Galaxy Store, etc.
+• Each platform has its own submission process
+Step 6 — Monitor and Update
+• Track feedback and performance via Google Play Console
+• Regularly update to fix bugs and add features
+Step One Line Summary
+Prepare Use Hello World app
+Sign Build → Generate Signed APK
+Test Install and verify on devices
+Publish Upload to Google Play Console
+Distribute Optionally use other app stores
+Monitor Update based on user feedbac
+
+</textarea>
+
+</body>
+</html>
